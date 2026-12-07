@@ -9,7 +9,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>英文文法小教室｜V6.4.0 正式版</title>
+<title>英文文法小教室｜V6.4.2 正式版</title>
 <style>
 :root{--bg:#f7f9fc;--card:#fff;--text:#223046;--muted:#6b7280;--line:#dbe3ef;--accent:#3b82f6;--accent2:#eef5ff;--good:#eaf8ef;--bad:#fff0f0}
 *{box-sizing:border-box}
@@ -97,13 +97,13 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌟 英文文法小教室｜V6.4.0</h1>
+    <h1>🌟 英文文法小教室｜V6.4.2</h1>
     <p>每天一點英文，四人各自累積進度。</p>
   </div>
 
   <div id="cloudCard" class="card cloud-card">
     <h3>☁️ 雲端同步</h3>
-    <div class="small" style="margin-bottom:8px">V6.4.0 沿用已驗證的文法雲端資料；請使用原家庭帳號。</div>
+    <div class="small" style="margin-bottom:8px">V6.4.2 沿用已驗證的文法雲端資料；請使用原家庭帳號。</div>
     <div id="cloudLoggedOut">
       <div class="small">每台裝置只要登入一次，同一個家庭帳號就能同步四個人的學習紀錄。</div>
       <div class="cloud-grid" style="margin-top:10px">
@@ -131,7 +131,7 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
       <button class="profile-card" onclick="setProfile('mom','媽媽','👩')"><span>👩</span><strong>媽媽</strong><small>進入我的學習</small></button>
       <button class="profile-card" onclick="setProfile('dad','爸爸','👨')"><span>👨</span><strong>爸爸</strong><small>進入我的學習</small></button>
     </div>
-    <div class="small" style="margin-top:12px">V6.4.0 文法資料獨立同步，不影響單字系統。</div>
+    <div class="small" style="margin-top:12px">V6.4.2 文法資料獨立同步，不影響單字系統。</div>
   </div>
 
   <div id="dashboard" class="hidden">
@@ -366,7 +366,7 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
 
     <div id="unitPanel" class="card hidden"></div>
   </div>
-<div id="homeMaterialManagement" class="card"><details><summary style="font-weight:800">📚 教材管理</summary><div id="materialInventory" class="stat"></div><details><summary>已完成教材清單</summary><div id="materialList"></div></details><details><summary>匯入歷史紀錄</summary><div id="materialHistory"></div></details><p class="small">新增 Basic 教材；新版教材可預覽後更新或還原。請所有裝置使用 V6.4.0。</p><input type="file" accept=".json,application/json" onchange="previewGrammarMaterial(this)"><div id="materialStatus" class="stat" role="status">請選擇 Unit 60 教材 JSON。</div><button id="materialApply" class="primary" disabled onclick="applyGrammarMaterial()">確認匯入</button></details></div>
+<div id="homeMaterialManagement" class="card"><details><summary style="font-weight:800">📚 教材管理</summary><div id="materialInventory" class="stat"></div><details><summary>已完成教材清單</summary><div id="materialList"></div></details><details><summary>匯入歷史紀錄</summary><div id="materialHistory"></div></details><p class="small">新增 Basic 教材；新版教材可預覽後更新或還原。請所有裝置使用 V6.4.2。</p><input type="file" accept=".json,application/json" onchange="previewGrammarMaterial(this)"><div id="materialStatus" class="stat" role="status">請選擇 Unit 60 教材 JSON。</div><button id="materialApply" class="primary" disabled onclick="applyGrammarMaterial()">確認匯入</button></details></div>
 
 <div id="homeBackupManagement" class="card"><details><summary style="font-weight:800;cursor:pointer">💾 學習紀錄備份與還原</summary><p class="small">備份此裝置四人的文法紀錄，不包含登入密碼、登入憑證或單字系統。請先逐一同步四人再備份。還原僅補回缺少的儲存項目，不覆蓋既有紀錄。</p><div class="row"><button onclick="grammarExport()">下載學習紀錄備份</button><label>選擇備份檔<input type="file" accept=".json,application/json" onchange="grammarPreview(this)" style="max-width:100%"></label><button id="backupApply" onclick="grammarApply()" disabled>確認補回缺少紀錄</button></div><p id="backupStatus" class="small" role="status" aria-live="polite"></p></details></div>
 </div>
@@ -2161,7 +2161,7 @@ function mergeGrammarValue(key,rows,localRaw){
   return latestRaw!=null?latestRaw:(localRaw??'');
 }
 async function rerenderAfterCloud(){
-  if(!activeUser)return;
+  if(!activeUser||practiceVisible642())return;
   try{
     fillSelect();renderToc();renderIntermediateToc();renderWeak();renderFoundation();renderStructureStatus();renderStructureReview();renderReviewBook();renderParentDashboard();renderTodaySummary();renderPattern60();if(!document.getElementById("learningRecordSection")?.classList.contains("hidden"))renderLearningRecord();
     // 如果同步時人正停在今日任務頁，立刻用同步後的資料重新畫面，
@@ -2185,9 +2185,55 @@ function syncCurrentProfileNow(){return sync63();}
 const localSetProfile=setProfile;setProfile=function(...args){localSetProfile(...args);schedule63();};
 async function all63(table,owner){let out=[];for(let i=0;;i+=200){const {data,error}=await cloudClient.from(table).select('*').eq('owner_id',owner).order('record_key').range(i,i+199);if(error)throw error;out.push(...data);if(data.length<200)return out;}}
 function records63(){const out={};for(let i=0;i<testStorage.length;i++){const k=testStorage.key(i);if(allowed63(k))out[k]=testStorage.getItem(k);}return out;}
-async function sync63(){if(!owner63()||busy63||migrating63||!navigator.onLine)return;busy63=true;try{const owner=bind63();cloudMsg('同步中…');const rows=await all63('grammar_v63_test',owner);if(owner!==owner63())throw Error('帳號已變更');const remote=new Map(rows.map(r=>[r.record_key,r]));const local=records63();const baseline=JSON.parse(testStorage.getItem('syncBaseline')||'{}');let conflicts=[];const nextBase={...baseline};
-for(const k of new Set([...Object.keys(local),...remote.keys()])){if(!allowed63(k))continue;const l=local[k],r=remote.get(k),v=r?.value,b=baseline[k];if(l===v){nextBase[k]=v;continue;}if(l===undefined&&b!==undefined){conflicts.push(k+'（本機刪除未同步）');continue;}if(l===undefined||l===b){if(v!==undefined){testStorage.setItem(k,v);nextBase[k]=v;}continue;}if(v!==undefined&&v!==b){conflicts.push(k);continue;}let q=cloudClient.from('grammar_v63_test');const result=r?await q.update({value:l,revision:r.revision+1}).eq('owner_id',owner).eq('record_key',k).eq('revision',r.revision).select('record_key'):await q.insert({owner_id:owner,record_key:k,value:l}).select('record_key');if(result.error||!result.data?.length){conflicts.push(k);continue;}nextBase[k]=l;}
-testStorage.setItem('syncBaseline',JSON.stringify(nextBase));await window.syncMaterials63(owner,remote);await rerenderAfterCloud();cloudMsg(conflicts.length?'⚠️ 紀錄衝突，兩端保留，請勿覆蓋：'+conflicts.join('、'):'☁️ 教材及四人紀錄同步成功 '+new Date().toLocaleString('zh-TW'),conflicts.length?'bad':'ok');}catch(e){cloudMsg('同步未完成，本機保留：'+e.message,'bad');}finally{busy63=false;}}
+// V6.4.2: three-way merge of monotonic learning counters only.
+function mergeCounters641(b,l,r,path=[]){
+ const field=path.at(-1), inSkills=path.at(-2)==='skills';
+ if(field==='lastSeen')return Math.max(b||0,l||0,r||0);
+ if(field==='date')return [b,l,r].filter(x=>typeof x==='string').sort().at(-1);
+ if([b,l,r].every(x=>x===undefined||Number.isSafeInteger(x)&&x>=0) && (!path.length||inSkills||['right','wrong','try','count'].includes(field))){
+  b=b??0;l=l??0;r=r??0;if(l<b||r<b||!Number.isSafeInteger(l+r-b))throw Error('counter reset');return l+r-b;
+ }
+ if([b,l,r].every(x=>x===undefined||x&&typeof x==='object'&&!Array.isArray(x))){
+  b=b??{};l=l??{};r=r??{};const out=Object.create(null);
+  for(const k of new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])){
+   if(Object.hasOwn(b,k)&&(!Object.hasOwn(l,k)||!Object.hasOwn(r,k)))throw Error('record removed');
+   out[k]=mergeCounters641(b[k],l[k],r[k],[...path,k]);
+  }return out;
+ }
+ if(l===r)return l;if(l===b)return r;if(r===b)return l;throw Error('unknown field');
+}
+function mergeConflict641(k,b,l,r){
+ if(b===undefined)throw Error('missing common baseline');
+ if(/^sentenceStructureRecentV5_/.test(k)){
+  const a=[b,l,r].map(JSON.parse);if(!a.every(Array.isArray))throw Error('invalid recent');return JSON.stringify(mergeRecentArray(a[2],a[1]));
+ }
+ if(/^(sentenceStructureRecV5|sentenceQuestionHistoryV5|grammarQuestionHistoryV5|grammarTodayV5|grammarDiagV5|formalUnitsV5|grammarBookViewedV5)_/.test(k))return JSON.stringify(mergeCounters641(JSON.parse(b),JSON.parse(l),JSON.parse(r)));
+ throw Error('unsupported conflict');
+}
+function practiceVisible642(){return ['quiz','structureQuiz','unitPanel'].some(id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hidden');});}
+let retry642=false;
+async function sync63(){
+ if(!owner63()||migrating63||!navigator.onLine)return;if(busy63){retry642=true;return;}busy63=true;retry642=false;
+ try{const owner=bind63();cloudMsg('同步中…');const rows=await all63('grammar_v63_test',owner);if(owner!==owner63())throw Error('帳號已變更');const remote=new Map(rows.map(r=>[r.record_key,r]));const baseline=JSON.parse(testStorage.getItem('syncBaseline')||'{}');let conflicts=[];
+ const commit=(k,v)=>{baseline[k]=v;testStorage.setItem('syncBaseline',JSON.stringify(baseline));};
+ const pending=JSON.parse(testStorage.getItem('syncPending642')||'{}');
+ const savePending=()=>testStorage.setItem('syncPending642',JSON.stringify(pending));
+ for(const k of new Set([...Object.keys(records63()),...remote.keys()])){
+  if(!allowed63(k))continue;const l=testStorage.getItem(k)??undefined,r=remote.get(k),v=r?.value,b=baseline[k];
+  if(pending[k]){const p=pending[k];if(l===v&&v===p.target){commit(k,v);delete pending[k];savePending();continue;}conflicts.push(k+'（上次合併待確認，兩端保留）');continue;}
+  if(l===v){if(b!==undefined&&l!==b){conflicts.push(k+'（相同變更來源待確認）');continue;}commit(k,v);continue;}if(l===undefined&&b!==undefined){conflicts.push(k+'（本機刪除未同步）');continue;}
+  if(l===undefined||l===b){if(v!==undefined){testStorage.setItem(k,v);commit(k,v);}continue;}
+  if(v===undefined&&b!==undefined){conflicts.push(k+'（雲端紀錄缺失）');continue;}
+  let target=l;if(v!==undefined&&v!==b){try{target=mergeConflict641(k,b,l,v);}catch(e){conflicts.push(k);continue;}}
+  if(target!==l){pending[k]={local:l,remote:v,target,baseline:b};savePending();}
+  let q=cloudClient.from('grammar_v63_test');const result=r?await q.update({value:target,revision:r.revision+1}).eq('owner_id',owner).eq('record_key',k).eq('revision',r.revision).select('record_key'):await q.insert({owner_id:owner,record_key:k,value:target}).select('record_key');
+  if(result.error||!result.data?.length){if(!result.error&&pending[k]){delete pending[k];savePending();retry642=true;}conflicts.push(k);continue;}
+  const current=testStorage.getItem(k);if(current===l){if(target!==l)testStorage.setItem(k,target);commit(k,target);}else if(target===l){commit(k,target);retry642=true;}else{try{testStorage.setItem(k,mergeConflict641(k,l,current,target));commit(k,target);retry642=true;}catch(e){conflicts.push(k+'（同步期間本機變更）');continue;}}
+  if(pending[k]){delete pending[k];savePending();}
+ }
+ await window.syncMaterials63(owner,remote);if(!practiceVisible642())await rerenderAfterCloud();cloudMsg(conflicts.length?'⚠️ 紀錄衝突，兩端保留，請勿覆蓋：'+conflicts.join('、'):'☁️ 教材及四人紀錄同步成功 '+new Date().toLocaleString('zh-TW'),conflicts.length?'bad':'ok');
+ }catch(e){cloudMsg('同步未完成，本機保留：'+e.message,'bad');}finally{busy63=false;if(retry642)schedule63();}
+}
 function migrationEmpty63(v){return v==null||v===''||v==='0'||v==='{}'||v==='[]'||v==='null';}
 function migrationPlan63(profile,groups,existing){
  const previous=activeUser;activeUser=profile;
@@ -2201,7 +2247,7 @@ function migrationPlan63(profile,groups,existing){
 }
 function migrationStatus63(message){document.getElementById("migrationStatus63").textContent=message;}
 async function copyOld63(){
- return; // V6.4.0: migration frozen; preserve existing cloud records.
+ return; // V6.4.2: migration frozen; preserve existing cloud records.
 
  migrationStatus63("已收到移轉指令，正在檢查登入…");
  if(!owner63()){migrationStatus63('請先登入');return;}
@@ -2230,7 +2276,8 @@ async function copyOld63(){
   }
   if(owner!==owner63())throw Error('帳號已變更');
   // Only the isolated test table is written. Revision check prevents overwriting concurrent changes.
-  let written=0;for(const [k,v] of plan){migrationStatus63('寫入測試表 '+(++written)+' / '+plan.size);const r=remote.get(k);if(r?.value===v)continue;let q=cloudClient.from('grammar_v63_test');const result=r?await q.update({value:v,revision:r.revision+1}).eq('owner_id',owner).eq('record_key',k).eq('revision',r.revision).select('record_key'):await q.insert({owner_id:owner,record_key:k,value:v}).select('record_key');if(result.error||!result.data?.length)throw Error('測試表寫入未完成：'+k);}
+  let written=0;for(const [k,v] of plan){migrationStatus63('寫入測試表 '+(++written)+' / '+plan.size);const r=remote.get(k);if(r?.value===v)continue;if(target!==l){pending[k]={local:l,remote:v,target,baseline:b};savePending();}
+  let q=cloudClient.from('grammar_v63_test');const result=r?await q.update({value:v,revision:r.revision+1}).eq('owner_id',owner).eq('record_key',k).eq('revision',r.revision).select('record_key'):await q.insert({owner_id:owner,record_key:k,value:v}).select('record_key');if(result.error||!result.data?.length)throw Error('測試表寫入未完成：'+k);}
   const check=new Map((await all63('grammar_v63_test',owner)).map(r=>[r.record_key,r.value]));for(const [k,v] of plan)if(check.get(k)!==v)throw Error('回讀核對失敗：'+k);
   const baseline=JSON.parse(testStorage.getItem('syncBaseline')||'{}');for(const [k,v] of plan){testStorage.setItem(k,v);baseline[k]=v;}testStorage.setItem('syncBaseline',JSON.stringify(baseline));
   const result=await cloudClient.from('grammar_v63_test').insert({owner_id:owner,record_key:marker,value:JSON.stringify(reports)});if(result.error)throw result.error;
