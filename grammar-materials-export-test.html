@@ -367,7 +367,7 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
 
     <div id="unitPanel" class="card hidden"></div>
   </div>
-<div id="homeMaterialManagement" class="card"><details><summary style="font-weight:800">📚 教材管理</summary><div id="materialInventory" class="stat"></div><details><summary>現有教材清單</summary><div id="materialList"></div></details><details><summary>待補章節</summary><p id="materialMissing" class="small"></p></details><button type="button" onclick="exportGrammarMaterials()">匯出目前教材（JSON）</button><p id="materialExportStatus" class="small" role="status" aria-live="polite"></p><details><summary>匯入歷史紀錄</summary><div id="materialHistory"></div></details><p class="small">新增 Basic 教材；新版教材可預覽後更新或還原。請所有裝置使用 V6.4.2。</p><input type="file" accept=".json,application/json" onchange="previewGrammarMaterial(this)"><div id="materialStatus" class="stat" role="status">請選擇 Unit 60 教材 JSON。</div><button id="materialApply" class="primary" disabled onclick="applyGrammarMaterial()">確認匯入</button></details></div>
+<div id="homeMaterialManagement" class="card"><details><summary style="font-weight:800">📚 教材管理</summary><div id="materialInventory" class="stat"></div><details><summary>現有教材清單</summary><div id="materialList"></div></details><details><summary>待補章節</summary><p id="materialMissing" class="small"></p></details><button type="button" onclick="exportGrammarMaterials()">匯出目前教材（JSON）</button><button type="button" id="checkMissingMaterials">從雲端查找本機缺少的章節</button><button type="button" hidden id="downloadCheckedMaterials">下載核對後的 116 課（JSON）</button><p id="materialExportStatus" class="small" role="status" aria-live="polite"></p><details><summary>匯入歷史紀錄</summary><div id="materialHistory"></div></details><p class="small">新增 Basic 教材；新版教材可預覽後更新或還原。請所有裝置使用 V6.4.2。</p><input type="file" accept=".json,application/json" onchange="previewGrammarMaterial(this)"><div id="materialStatus" class="stat" role="status">請選擇 Unit 60 教材 JSON。</div><button id="materialApply" class="primary" disabled onclick="applyGrammarMaterial()">確認匯入</button></details></div>
 
 <div id="homeBackupManagement" class="card"><details><summary style="font-weight:800;cursor:pointer">💾 學習紀錄備份與還原</summary><p class="small">備份此裝置四人的文法紀錄，不包含登入密碼、登入憑證或單字系統。請先逐一同步四人再備份。還原僅補回缺少的儲存項目，不覆蓋既有紀錄。</p><div class="row"><button onclick="grammarExport()">下載學習紀錄備份</button><label>選擇備份檔<input type="file" accept=".json,application/json" onchange="grammarPreview(this)" style="max-width:100%"></label><button id="backupApply" onclick="grammarApply()" disabled>確認補回缺少紀錄</button></div><p id="backupStatus" class="small" role="status" aria-live="polite"></p></details></div>
 </div>
@@ -5665,15 +5665,15 @@ function materialSource(n,u){
  if(stored[n]!==u)return '系統內建';
  return '外部匯入｜'+(verified.has(n)?'雲端已核對':'待雲端核對');
 }
-window.exportGrammarMaterials=function(){
+window.exportGrammarMaterials=()=>downloadMaterials(materialRows());
+function downloadMaterials(rows,cloudUnits=new Set()){
  const message=document.getElementById('materialExportStatus');
  try{
-  const rows=materialRows();
   if(!rows.length){message.textContent='目前沒有可匯出的 Basic 教材。';return;}
   const chapters=rows.map(([n,u])=>({
    unit:+n,
    title:u.title,
-   source:materialSource(n,u),
+   source:cloudUnits.has(n)?'本次從雲端讀取':materialSource(n,u),
    version:contentVer636(u),
    examples:u.examples.length,
    questions:u.questions.length
@@ -5697,6 +5697,57 @@ window.exportGrammarMaterials=function(){
   finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
   message.textContent='已產生 '+rows.length+' 課、'+data.inventory.questions+' 題的教材檔。請在下載項目或「檔案」查看。';
  }catch(e){message.textContent='匯出失敗：'+e.message;}
+};
+const checkMaterials=document.getElementById('checkMissingMaterials');
+const downloadChecked=document.getElementById('downloadCheckedMaterials');
+const exportStatus=document.getElementById('materialExportStatus');
+let checkedMaterials=null;
+function checkMaterialOwner(owner){
+ const bound=testStorage.getItem('syncOwner');
+ if(!owner||owner!==owner63()||(bound&&bound!==owner))throw Error('請使用原家庭帳號重新核對。');
+}
+checkMaterials.onclick=async()=>{
+ checkedMaterials=null;
+ downloadChecked.hidden=true;
+ checkMaterials.disabled=true;
+ try{
+  const owner=owner63();
+  checkMaterialOwner(owner);
+  const local=materialRows(), extra=new Map();
+  exportStatus.textContent='正在查找本機缺少的章節…';
+  for(const n of missingMaterialUnits(local)){
+   checkMaterialOwner(owner);
+   const {data,error}=await cloudClient.from('grammar_v63_test').select('value')
+    .eq('owner_id',owner).eq('record_key','material:basic:'+n).maybeSingle();
+   if(error)throw error;
+   if(!data)continue;
+   const unit=JSON.parse(data.value);
+   validate({schemaVersion:1,book:'basic',units:{[n]:unit}});
+   extra.set(String(n),unit);
+  }
+  checkMaterialOwner(owner);
+  const snapshot=materialRows();
+  for(const [n] of snapshot)extra.delete(n);
+  const rows=[...snapshot,...extra].sort((a,b)=>+a[0]-+b[0]);
+  const missing=missingMaterialUnits(rows);
+  exportStatus.textContent='本機 '+snapshot.length+' 課，從雲端找到 '+extra.size+' 課，合計 '+rows.length+'/116。'
+   +(missing.length?' 仍缺 Unit '+missing.join('、')+'。':' 可以下載完整教材。');
+  if(!missing.length){
+   checkedMaterials={owner,snapshot,rows,cloudUnits:new Set(extra.keys())};
+   downloadChecked.hidden=false;
+  }
+ }catch(e){exportStatus.textContent='核對未完成：'+e.message;}
+ finally{checkMaterials.disabled=false;}
+};
+downloadChecked.onclick=()=>{
+ try{
+  const result=checkedMaterials;
+  if(!result)throw Error('請重新核對教材。');
+  checkMaterialOwner(result.owner);
+  const local=materialRows();
+  if(local.length!==result.snapshot.length||local.some(([n,u],i)=>result.snapshot[i][0]!==n||result.snapshot[i][1]!==u))throw Error('本機教材已更新，請重新核對。');
+  downloadMaterials(result.rows,result.cloudUnits);
+ }catch(e){checkedMaterials=null;downloadChecked.hidden=true;exportStatus.textContent=e.message;}
 };
 function drawInventory(){
  const rows=materialRows();
