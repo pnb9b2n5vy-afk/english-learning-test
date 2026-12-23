@@ -9,7 +9,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>英文文法小教室｜V6.4.5 正式版</title>
+<title>英文文法小教室｜V6.4.6 正式版</title>
 <style>
 :root{--bg:#f7f9fc;--card:#fff;--text:#223046;--muted:#6b7280;--line:#dbe3ef;--accent:#3b82f6;--accent2:#eef5ff;--good:#eaf8ef;--bad:#fff0f0}
 *{box-sizing:border-box}
@@ -97,13 +97,13 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🌟 英文文法小教室｜V6.4.5</h1>
+    <h1>🌟 英文文法小教室｜V6.4.6</h1>
     <p>每天一點英文，四人各自累積進度。</p>
   </div>
 
   <div id="cloudCard" class="card cloud-card">
     <h3>☁️ 雲端同步</h3>
-    <div class="small" style="margin-bottom:8px">V6.4.5 沿用已驗證的文法雲端資料；請使用原家庭帳號。</div>
+    <div class="small" style="margin-bottom:8px">V6.4.6 沿用已驗證的文法雲端資料；請使用原家庭帳號。</div>
     <div id="cloudLoggedOut">
       <div class="small">每台裝置只要登入一次，同一個家庭帳號就能同步四個人的學習紀錄。</div>
       <div class="cloud-grid" style="margin-top:10px">
@@ -131,7 +131,7 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
       <button class="profile-card" onclick="setProfile('mom','媽媽','👩')"><span>👩</span><strong>媽媽</strong><small>進入我的學習</small></button>
       <button class="profile-card" onclick="setProfile('dad','爸爸','👨')"><span>👨</span><strong>爸爸</strong><small>進入我的學習</small></button>
     </div>
-    <div class="small" style="margin-top:12px">V6.4.5 文法資料獨立同步，不影響單字系統。</div>
+    <div class="small" style="margin-top:12px">V6.4.6 文法資料獨立同步，不影響單字系統。</div>
   </div>
 
   <div id="dashboard" class="hidden">
@@ -290,7 +290,6 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
     <div id="structureQuiz" class="card hidden">
       <button id="patternPracticeBackBtn" onclick="backFromLearning()">← 回上一層</button>
       <div class="quiz-head"><span id="structureProgress"></span><span id="structurePattern" class="unitTag"></span></div>
-      <button id="structurePrevBtn" class="hidden" onclick="prevStructure()" disabled>上一題</button>
       <div class="small">中文提示</div>
       <div id="structureZh" class="structure-zh"></div>
       <div class="small">你的句子</div>
@@ -300,6 +299,10 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
       <div class="row" style="margin-top:12px">
         <button id="structureUndoBtn" onclick="undoStructureWord()" disabled>↩️ 退一個</button>
         <button id="structureCheckBtn" class="primary" onclick="checkStructure()">檢查</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="structurePrevBtn" onclick="prevStructure()" disabled>← 上一題</button>
+        <button id="structureNextBtn" onclick="nextStructure()">下一題 →</button>
       </div>
       <div id="structureFeedback" class="structure-feedback hidden"></div>
     </div>
@@ -370,7 +373,7 @@ button:disabled{opacity:.65}.hidden{display:none!important}.row{display:flex;gap
 <div id="homeMaterialManagement" class="card"><details><summary style="font-weight:800">📚 教材管理</summary><div id="materialInventory" class="stat"></div>
 <button class="primary" onclick="exportGrammarMaterials()">下載目前教材（JSON）</button>
 <div class="small" id="materialExportStatus" role="status">含本機已載入的 Basic 章節、60 句型、例句、題目與答案。請等同步完成再下載。</div>
-<details><summary>已完成教材清單</summary><div id="materialList"></div></details><details><summary>匯入歷史紀錄</summary><div id="materialHistory"></div></details><p class="small">新增 Basic 教材；新版教材可預覽後更新或還原。請所有裝置使用 V6.4.5。</p><input type="file" accept=".json,application/json" onchange="previewGrammarMaterial(this)"><div id="materialStatus" class="stat" role="status">請選擇 Unit 60 教材 JSON。</div><button id="materialApply" class="primary" disabled onclick="applyGrammarMaterial()">確認匯入</button></details></div>
+<details><summary>已完成教材清單</summary><div id="materialList"></div></details><details><summary>匯入歷史紀錄</summary><div id="materialHistory"></div></details><p class="small">新增 Basic 教材；新版教材可預覽後更新或還原。請所有裝置使用 V6.4.6。</p><input type="file" accept=".json,application/json" onchange="previewGrammarMaterial(this)"><div id="materialStatus" class="stat" role="status">請選擇 Unit 60 教材 JSON。</div><button id="materialApply" class="primary" disabled onclick="applyGrammarMaterial()">確認匯入</button></details></div>
 
 <div id="homeBackupManagement" class="card"><details><summary style="font-weight:800;cursor:pointer">💾 學習紀錄備份與還原</summary><p class="small">備份此裝置四人的文法紀錄，不包含登入密碼、登入憑證或單字系統。請先逐一同步四人再備份。還原僅補回缺少的儲存項目，不覆蓋既有紀錄。</p><div class="row"><button onclick="grammarExport()">下載學習紀錄備份</button><label>選擇備份檔<input type="file" accept=".json,application/json" onchange="grammarPreview(this)" style="max-width:100%"></label><button id="backupApply" onclick="grammarApply()" disabled>確認補回缺少紀錄</button></div><p id="backupStatus" class="small" role="status" aria-live="polite"></p></details></div>
 </div>
@@ -752,6 +755,7 @@ function renderBookTrial(unit='all'){
 }
 function startBookTrial(unit='all'){
   let arr=BOOK_TRIALS.filter(q=>unit==='all'||q.bookUnit===unit).map(bookTrialToStructure);
+  structureSnapshots=new Map();
   structureSession=shuffle(arr).slice(0,Math.min(10,arr.length));
   structureIdx=0;structureCorrect=0;
   document.getElementById('structureResult').classList.add('hidden');
@@ -4187,7 +4191,7 @@ function startStructureReview(i){
   const q=allStructurePool().find(x=>x.id===arr[i].id);
   if(!q)return;
   structureSession=[q];
-  structureIdx=0;structureCorrect=0;
+  structureIdx=0;structureCorrect=0;structureSnapshots=new Map();
   document.getElementById('structureQuiz').classList.remove('hidden');
   document.getElementById('structureQuiz').scrollIntoView({behavior:'smooth',block:'start'});
   showStructureQ();
@@ -4305,43 +4309,53 @@ function backToActivePattern(){
 }
 
 function saveStructureSnapshot(){
-  if(!structureCurrent)return;
-  structureSnapshots.set(structureCurrent,{html:document.getElementById('structureQuiz').innerHTML,picked:structurePicked.map(x=>({...x})),wordState:structureWordState.map(x=>({...x}))});
+  const feedback=document.getElementById('structureFeedback');
+  structureSnapshots.set(structureIdx,{
+    picked:structurePicked.slice(),
+    wordState:structureWordState.slice(),
+    checked:document.getElementById('structureCheckBtn').disabled,
+    feedback:feedback.innerHTML,
+    feedbackClass:feedback.className,
+    answer:document.getElementById('structureAnswer').innerHTML
+  });
 }
-function isPatternLessonPractice(){
-  return learningOrigin==='pattern' && !!activePatternPracticeKind;
+function firstUncheckedStructure(){
+  return structureSession.findIndex((q,i)=>!structureSnapshots.get(i)?.checked);
 }
-function renderStructurePrevious(){
-  const button=document.getElementById('structurePrevBtn');
-  button.classList.toggle('hidden',!isPatternLessonPractice());
-  button.disabled=structureIdx<=0;
+function renderStructureNavigation(){
+  document.getElementById('structurePrevBtn').disabled=structureIdx===0;
+  const next=document.getElementById('structureNextBtn');
+  const last=structureIdx===structureSession.length-1;
+  const pending=firstUncheckedStructure();
+  next.disabled=last && pending===structureIdx;
+  next.textContent=!last?'下一題 →':pending<0?'完成練習':pending===structureIdx?'下一題 →':'回第 '+(pending+1)+' 題補答';
 }
 function showStructureQ(){
   if(structureIdx>=structureSession.length){finishStructure();return;}
   if(structureIdx<0){structureIdx=0;return;}
-  const pb=document.getElementById('patternPracticeBackBtn');
-  if(pb)pb.classList.remove('hidden');
+  document.getElementById('patternPracticeBackBtn').classList.remove('hidden');
   structureCurrent=structureSession[structureIdx];
-  const snap=structureSnapshots.get(structureCurrent);
+  const snap=structureSnapshots.get(structureIdx);
   if(snap){
-    document.getElementById('structureQuiz').innerHTML=snap.html;
-    structurePicked=snap.picked.map(x=>({...x}));structureWordState=snap.wordState.map(x=>({...x}));
-    const pbb=document.getElementById('patternPracticeBackBtn');if(pbb)pbb.classList.remove('hidden');
-    renderStructurePrevious();
-    return;
+    structurePicked=snap.picked.slice();
+    structureWordState=snap.wordState.slice();
+  }else{
+    structurePicked=[];
+    structureWordState=structureCurrent.words.map((w,i)=>({w,i})); 
+    // shuffle display, and avoid accidentally preserving exact order
+    let tries=0;
+    do{structureWordState=shuffle(structureWordState.slice());tries++;}while(tries<8 && structureWordState.map(x=>x.w).join('\u0001')===structureCurrent.words.join('\u0001'));
   }
-  structurePicked=[];
-  structureWordState=structureCurrent.words.map((w,i)=>({w,i})); 
-  // shuffle display, and avoid accidentally preserving exact order
-  let tries=0;
-  do{structureWordState=shuffle(structureWordState.slice());tries++;}while(tries<8 && structureWordState.map(x=>x.w).join('\u0001')===structureCurrent.words.join('\u0001'));
   document.getElementById('structureProgress').textContent=`第 ${structureIdx+1} / ${structureSession.length} 題`;
   if(activePatternPracticeKind){const pid=parseInt(String(activePatternPracticeKind).replace('p',''),10),pm=PATTERN60.find(x=>x.id===pid);document.getElementById('structurePattern').textContent=`${pm?.level||''}｜句型 ${pid}｜${pm?.name||''}`;}else{document.getElementById('structurePattern').textContent=structureCurrent.pattern;}
   document.getElementById('structureZh').textContent=structureCurrent.zh;
-  document.getElementById('structureFeedback').classList.add('hidden'); document.getElementById('structureFeedback').classList.remove('feedback-correct','feedback-wrong');
-  document.getElementById('structureCheckBtn').disabled=false;
-  renderStructurePrevious();
+  const feedback=document.getElementById('structureFeedback');
+  feedback.className=snap?.feedbackClass||'structure-feedback hidden';
+  feedback.innerHTML=snap?.feedback||'';
+  document.getElementById('structureCheckBtn').disabled=!!snap?.checked;
   renderStructureWords();
+  if(snap?.checked)document.getElementById('structureAnswer').innerHTML=snap.answer;
+  renderStructureNavigation();
 }
 function renderStructureWords(){
   const used=new Set(structurePicked.map(x=>x.i));
@@ -4356,6 +4370,7 @@ function renderStructureWords(){
   if(document.getElementById('structureResetBtn'))document.getElementById('structureResetBtn').disabled=!canEdit;
 }
 function pickStructureWord(originalIndex){
+  if(document.getElementById('structureCheckBtn').disabled)return;
   if(structurePicked.some(x=>x.i===originalIndex))return;
   const obj=structureWordState.find(x=>x.i===originalIndex);
   if(obj)structurePicked.push(obj);
@@ -4391,7 +4406,7 @@ function structureSourceHtml(q){
 }
 
 function checkStructure(){
-  if(!structureCurrent)return;
+  if(!structureCurrent||document.getElementById('structureCheckBtn').disabled)return;
   if(structurePicked.length!==structureCurrent.words.length){
     const f=document.getElementById('structureFeedback');
     f.classList.remove('hidden');
@@ -4437,25 +4452,22 @@ function checkStructure(){
   if(document.getElementById('structureUndoBtn'))document.getElementById('structureUndoBtn').disabled=true;
   const recent=getStructureRecent(); recent.push(structureCurrent.words.join(' ').toLowerCase()); saveStructureRecent(recent);
   renderStructureStatus();
-  if(isPatternLessonPractice()){
-    f.innerHTML += `<div style="margin-top:10px"><button class="primary" onclick="nextStructure()">下一題 →</button></div>`;
-    if(ok){
-      const question=structureCurrent;
-      const checkButton=document.getElementById('structureCheckBtn');
-      setTimeout(()=>{
-        if(structureCurrent===question && document.getElementById('structureCheckBtn')===checkButton &&
-           !document.getElementById('structureQuiz').classList.contains('hidden'))nextStructure();
-      },550);
-    }
-  }else if(ok){
-    setTimeout(()=>{structureIdx++;showStructureQ();},550);
-  }else{
-    f.innerHTML += `<div style="margin-top:10px"><button class="primary" onclick="nextStructure()">下一題 →</button></div>`;
-  }
+  saveStructureSnapshot();
+  renderStructureNavigation();
 }
-function nextStructure(){saveStructureSnapshot();structureIdx++;showStructureQ();}
+function nextStructure(){
+  if(structureIdx>=structureSession.length)return;
+  saveStructureSnapshot();
+  if(structureIdx===structureSession.length-1){
+    const pending=firstUncheckedStructure();
+    structureIdx=pending<0?structureSession.length:pending;
+  }else{
+    structureIdx++;
+  }
+  showStructureQ();
+}
 function prevStructure(){
-  if(!isPatternLessonPractice()||structureIdx<=0)return;
+  if(structureIdx<=0||structureIdx>=structureSession.length)return;
   saveStructureSnapshot();
   structureIdx--;
   showStructureQ();
